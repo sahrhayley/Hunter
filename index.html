@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hunter's Game Lab</title>
+  <style>
+    /* CSS controls how the website looks. Try changing these colors! */
+    :root { color-scheme: dark; --accent: #a3e635; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #111827; color: #f8fafc; }
+    main { max-width: 760px; margin: auto; padding: 24px; }
+    header { margin-bottom: 24px; }
+    h1 { font-size: clamp(2rem, 7vw, 3rem); margin: 8px 0; }
+    .tag { color: var(--accent); font-weight: bold; letter-spacing: 2px; font-size: .8rem; }
+    .muted { color: #a8b3c5; }
+    section { background: #1f2937; border: 1px solid #374151; padding: 20px; border-radius: 18px; margin-bottom: 18px; }
+    .stats { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .stats strong { display: block; font-size: 1.8rem; color: var(--accent); }
+    #arena { height: 280px; position: relative; overflow: hidden; border: 1px solid #475569; border-radius: 12px; background: radial-gradient(circle at center, #263449, #0b1220); display: grid; place-items: center; }
+    button { font: inherit; font-weight: bold; cursor: pointer; border: 0; border-radius: 10px; padding: 12px 18px; background: var(--accent); color: #18230a; touch-action: manipulation; }
+    button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+    #target { position: absolute; width: 58px; height: 58px; padding: 0; border-radius: 50%; font-size: 26px; box-shadow: 0 0 24px #a3e63566; }
+    #target[hidden] { display: none; }
+    #start { width: 100%; margin-top: 14px; }
+    code { color: var(--accent); overflow-wrap: anywhere; }
+    a { color: var(--accent); }
+    li { margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <!-- HTML creates everything you see on the page. -->
+  <main>
+    <header>
+      <div class="tag">LEVEL 01 / WEB DEVELOPMENT</div>
+      <h1>Hunter's Game Lab</h1>
+      <p class="muted">Write code. Test it. Break it. Make it better.</p>
+    </header>
+    <section>
+      <h2>Target Rush</h2>
+      <p class="muted">Tap the target as many times as you can before time runs out.</p>
+      <div class="stats">
+        <div>Score<strong id="score">0</strong></div>
+        <div>Time<strong id="time">20</strong></div>
+        <div>Best<strong id="best">0</strong></div>
+      </div>
+      <div id="arena">
+        <p id="message" role="status">Ready to play?</p>
+        <button id="target" aria-label="Hit target" hidden>⚡</button>
+      </div>
+      <button id="start">Start game</button>
+    </section>
+    <section>
+      <h2>Make it your own</h2>
+      <p><strong>HTML</strong> creates the text, buttons and game area.</p>
+      <p><strong>CSS</strong> changes colors, sizes and layout.</p>
+      <p><strong>JavaScript</strong> makes the game interactive.</p>
+      <ol>
+        <li>Open <a href="https://github.com/sahrhayley/Hunter/blob/main/index.html">index.html on GitHub</a> and tap the pencil to edit.</li>
+        <li>Find <code>--accent: #a3e635</code> and change it to <code>#38bdf8</code>.</li>
+        <li>Find <code>const gameSeconds = 20</code> and change it to 30.</li>
+        <li>Commit your changes, then refresh your preview.</li>
+      </ol>
+      <p><a href="https://github.com/sahrhayley/Hunter">View repository and commit history</a></p>
+    </section>
+  </main>
+  <script>
+    // JavaScript controls what happens when you play.
+    const gameSeconds = 20;
+    let score = 0;
+    let remaining = gameSeconds;
+    let best = 0;
+    let timer = null;
+    const arena = document.getElementById('arena');
+    const target = document.getElementById('target');
+    const start = document.getElementById('start');
+    const message = document.getElementById('message');
+    const scoreLabel = document.getElementById('score');
+    const timeLabel = document.getElementById('time');
+    const bestLabel = document.getElementById('best');
+    timeLabel.textContent = gameSeconds;
+
+    function moveTarget() {
+      target.style.left = Math.random() * Math.max(0, arena.clientWidth - target.offsetWidth) + 'px';
+      target.style.top = Math.random() * Math.max(0, arena.clientHeight - target.offsetHeight) + 'px';
+    }
+
+    target.addEventListener('click', function () {
+      if (timer === null) return;
+      score++;
+      scoreLabel.textContent = score;
+      moveTarget();
+    });
+
+    start.addEventListener('click', function () {
+      if (timer !== null) clearInterval(timer);
+      score = 0;
+      remaining = gameSeconds;
+      scoreLabel.textContent = score;
+      timeLabel.textContent = remaining;
+      message.hidden = true;
+      target.hidden = false;
+      start.textContent = 'Restart game';
+      moveTarget();
+      timer = setInterval(function () {
+        remaining--;
+        timeLabel.textContent = remaining;
+        if (remaining <= 0) {
+          clearInterval(timer);
+          timer = null;
+          target.hidden = true;
+          best = Math.max(best, score);
+          bestLabel.textContent = best;
+          message.textContent = 'Game over! Score: ' + score;
+          message.hidden = false;
+          start.textContent = 'Play again';
+        }
+      }, 1000);
+    });
+    window.addEventListener('resize', function () {
+      if (timer !== null) moveTarget();
+    });
+  </script>
+</body>
+</html>
