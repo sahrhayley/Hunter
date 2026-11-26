@@ -26,6 +26,11 @@
     code { color: var(--accent); overflow-wrap: anywhere; }
     a { color: var(--accent); }
     li { margin: 8px 0; }
+    /* Tab styles */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .tab { background: #1f2937; color: #f8fafc; border: 1px solid #374151; flex: 1; }
+    .tab.active { background: var(--accent); color: #18230a; }
+    .tab-panel[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -36,6 +41,23 @@
       <h1>Hunter's Game Lab</h1>
       <p class="muted">Write code. Test it. Break it. Make it better.</p>
     </header>
+    <!-- Change the button text to rename a tab. -->
+    <nav class="tabs" aria-label="Website navigation">
+      <button class="tab active" data-tab="home" aria-pressed="true">Home</button>
+      <button class="tab" data-tab="games" aria-pressed="false">Games</button>
+      <button class="tab" data-tab="about" aria-pressed="false">About</button>
+      <button class="tab" data-tab="projects" aria-pressed="false">Projects</button>
+    </nav>
+
+    <!-- Temporary content: change any heading or paragraph below! -->
+    <div class="tab-panel" id="home">
+      <section>
+        <h2>Welcome to my website!</h2>
+        <p>This is where I will share my games and coding projects.</p>
+        <p>More cool stuff coming soon.</p>
+      </section>
+    </div>
+    <div class="tab-panel" id="games" hidden>
     <section>
       <h2>Target Rush</h2>
       <p class="muted">Tap the target as many times as you can before time runs out.</p>
@@ -50,6 +72,20 @@
       </div>
       <button id="start">Start game</button>
     </section>
+    </div>
+    <div class="tab-panel" id="about" hidden>
+      <section>
+        <h2>About me</h2>
+        <p>My name is Hunter. I like making games and learning how to code.</p>
+        <p>My favorite game is: Your answer here.</p>
+      </section>
+    </div>
+    <div class="tab-panel" id="projects" hidden>
+      <section>
+        <h2>My projects</h2>
+        <p>Project 1: Coming soon.</p>
+        <p>Project 2: Coming soon.</p>
+      </section>
     <section>
       <h2>Make it your own</h2>
       <p><strong>HTML</strong> creates the text, buttons and game area.</p>
@@ -63,8 +99,25 @@
       </ol>
       <p><a href="https://github.com/sahrhayley/Hunter">View repository and commit history</a></p>
     </section>
+    </div>
   </main>
   <script>
+    // Switch tabs when a navigation button is clicked.
+    const tabs = document.querySelectorAll('.tab');
+    const panels = document.querySelectorAll('.tab-panel');
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        tabs.forEach(function (button) {
+          button.classList.toggle('active', button === tab);
+          button.setAttribute('aria-pressed', String(button === tab));
+        });
+        panels.forEach(function (panel) {
+          panel.hidden = panel.id !== tab.dataset.tab;
+        });
+        if (tab.dataset.tab === 'games' && timer !== null) moveTarget();
+      });
+    });
+
     // JavaScript controls what happens when you play.
     const gameSeconds = 20;
     let score = 0;
